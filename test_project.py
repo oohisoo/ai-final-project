@@ -59,3 +59,26 @@ def test_없는파일(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         main.읽기(경로)
+
+def test_CSV내보내기(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    남김 = [
+        ("2026-03-03", "수학", 100),
+        ("2026-03-04", "수학", 200),
+        ("2026-03-05", "영어", 50)
+    ]
+
+    main.CSV_내보내기(남김, config.설정("공부시간"))
+
+    파일 = tmp_path / "공부시간_분석결과.csv"
+
+    assert 파일.exists()
+
+    내용 = 파일.read_text(encoding="utf-8-sig").splitlines()
+
+    assert 내용 == [
+        "과목,합계(분),건수,최댓값(분)",
+        "수학,300,2,200",
+        "영어,50,1,50"
+    ]
